@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isNew} ? 'New Item – JIRA Tracker' : 'Edit Item – JIRA Tracker'">Item Form</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #333; }
+
+        nav {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+            height: 60px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+        }
+        .nav-brand { color: #fff; font-size: 18px; font-weight: 700; }
+        .btn { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .2s; }
+        .btn-outline { background: transparent; color: #aac4de; border: 1px solid #aac4de; }
+        .btn-outline:hover { background: rgba(255,255,255,.1); }
+
+        .main { max-width: 700px; margin: 40px auto; padding: 0 24px; }
+        .breadcrumb { font-size: 12px; color: #888; margin-bottom: 16px; }
+        .breadcrumb a { color: #2980b9; text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        .form-card {
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            overflow: hidden;
+        }
+        .form-header {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            padding: 28px 32px; color: #fff;
+        }
+        .form-header h2 { font-size: 20px; }
+        .form-header p { font-size: 13px; color: #aac4de; margin-top: 4px; }
+
+        .form-body { padding: 32px; }
+        .form-group { margin-bottom: 22px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+        .required::after { content: ' *'; color: #e74c3c; }
+
+        input[type="text"], input[type="date"], textarea, select {
+            width: 100%; padding: 11px 14px;
+            border: 2px solid #e1e5e9; border-radius: 8px;
+            font-size: 14px; transition: border-color .2s; outline: none;
+            font-family: inherit; background: #fff;
+        }
+        input:focus, textarea:focus, select:focus { border-color: #2980b9; box-shadow: 0 0 0 3px rgba(41,128,185,.1); }
+        textarea { resize: vertical; min-height: 100px; }
+
+        /* Status select colors */
+        .status-OPEN { color: #1565c0; }
+        .status-IN_PROGRESS { color: #e65100; }
+        .status-IN_REVIEW { color: #6a1b9a; }
+        .status-DONE { color: #2e7d32; }
+        .status-CLOSED { color: #546e7a; }
+
+        .form-footer {
+            padding: 22px 32px; background: #f8fafc;
+            border-top: 1px solid #e8edf2;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .btn-primary { background: #2980b9; color: #fff; padding: 11px 28px; font-size: 14px; }
+        .btn-primary:hover { background: #1f6395; }
+        .btn-secondary { background: #95a5a6; color: #fff; }
+        .btn-secondary:hover { background: #7f8c8d; }
+
+        .field-hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">📋 JIRA Tracker</div>
+    <a th:href="@{/dashboard}" class="btn btn-outline">← Dashboard</a>
+</nav>
+
+<div class="main">
+    <div class="breadcrumb">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <span> / </span>
+        <span th:text="${isNew} ? 'New Item' : 'Edit Item'">Item</span>
+    </div>
+
+    <div class="form-card">
+        <div class="form-header">
+            <h2 th:text="${isNew} ? '🆕 Create New JIRA Item' : '✏️ Edit JIRA Item'"></h2>
+            <p th:text="${isNew} ? 'Fill in the details for the new issue' : 'Update the details for this issue'"></p>
+        </div>
+
+        <form th:action="@{/item/save}" th:object="${item}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-body">
+
+                <div class="form-group">
+                    <label for="jira" class="required">JIRA Issue Key</label>
+                    <input type="text" id="jira" th:field="*{jira}"
+                           placeholder="e.g. PROJ-123"
+                           th:readonly="${!isNew}"
+                           th:style="${!isNew} ? 'background:#f8f8f8;color:#888;' : ''"
+                           required/>
+                    <p class="field-hint" th:if="${!isNew}">JIRA key cannot be changed after creation.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" th:field="*{description}"
+                              placeholder="Describe the issue, acceptance criteria, or notes…"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" th:field="*{startDate}"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" th:field="*{endDate}"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" th:field="*{status}">
+                        <option value="">— Select Status —</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s.name()}"
+                                th:text="${s.name().replace('_', ' ')}"
+                                th:selected="${item.status == s}">
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                <a th:href="@{/dashboard}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${isNew} ? '✅ Create Item' : '💾 Save Changes'"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Validate end date >= start date
+document.querySelector('form').addEventListener('submit', function(e) {
+    const start = document.getElementById('startDate').value;
+    const end = document.getElementById('endDate').value;
+    if (start && end && end < start) {
+        e.preventDefault();
+        alert('End date cannot be before start date.');
+    }
+});
+</script>
+
+</body>
+</html>
